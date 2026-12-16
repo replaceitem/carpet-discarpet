@@ -1,5 +1,9 @@
 package net.replaceitem.discarpet.commands;
 
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.replaceitem.discarpet.Discarpet;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -8,7 +12,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -23,12 +26,12 @@ import static net.minecraft.commands.Commands.literal;
 
 public class DiscarpetCommand {
     public static final URI DOCS_URI = URI.create("https://replaceitem.github.io/carpet-discarpet/");
-    private static final SuggestionProvider<CommandSourceStack> BOTS = (commandContext, suggestionsBuilder) ->
-            SharedSuggestionProvider.suggest(Discarpet.botManager.getBotIds().stream(), suggestionsBuilder);
+    private static final SuggestionProvider<CommandSourceStack> BOTS = SuggestionProviders.serverOnly(
+            (server, ctx, builder) -> SuggestionContext.suggest(Discarpet.botManager.getBotIds().stream(), builder)
+    );
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher)
-    {
-        dispatcher.register(literal("discarpet").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(commandContext->{
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(literal("discarpet").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(commandContext->{
             commandContext.getSource().sendSuccess(() -> {
                 String version = FabricLoader.getInstance().getModContainer("discarpet").orElseThrow().getMetadata().getVersion().getFriendlyString();
                 MutableComponent text = Component.literal("Discarpet version " + version).withStyle(ChatFormatting.BLUE);
@@ -52,7 +55,7 @@ public class DiscarpetCommand {
                 },true);
                 return Discarpet.botManager.getBotIds().size();
             })
-        ).then(literal("getInvite").then(Commands.argument("id", StringArgumentType.string()).suggests(BOTS).executes(commandContext->{
+        ).then(literal("getInvite").then(Commands.argument("id", StringArgument.string()).suggests(BOTS).executes(commandContext->{
             commandContext.getSource().sendSuccess(() -> {
                 String id = StringArgumentType.getString(commandContext,"id");
                 Bot bot = Discarpet.botManager.getBot(id);
