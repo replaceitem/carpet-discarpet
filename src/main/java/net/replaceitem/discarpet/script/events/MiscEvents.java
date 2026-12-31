@@ -36,8 +36,11 @@ public class MiscEvents extends Event {
 
     public static MiscEvents SYSTEM_MESSAGE = new MiscEvents("system_message", 2, false) {
         public void onSystemMessage(Component message) {
-            String type = (message.getContents() instanceof TranslatableContents translatableTextContent) ? translatableTextContent.getKey() : null;
-            this.handler.call(() -> Arrays.asList(FormattedTextValue.of(message), StringValue.of(type)), DEFAULT_SOURCE_SUPPLIER);
+            if (!this.isNeeded()) return;
+            SystemMessageLoopGuard.INSTANCE.dispatch(() -> {
+                String type = (message.getContents() instanceof TranslatableContents translatableTextContent) ? translatableTextContent.getKey() : null;
+                this.handler.call(() -> Arrays.asList(FormattedTextValue.of(message), StringValue.of(type)), DEFAULT_SOURCE_SUPPLIER);
+            });
         }
     };
 }
