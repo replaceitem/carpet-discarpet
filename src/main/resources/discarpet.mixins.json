@@ -4,10 +4,14 @@
     "compatibilityLevel": "JAVA_25",
     "mixins": [
         "CallbackListAccessor",
+        "CarpetScriptHostMixin",
         "CommandImplMixin",
+        "ExpressionExceptionMixin",
         "FileArgumentMixin",
         "MinecraftServerMixin",
-        "SimpleTypeConverterAccessor"
+        "ScheduledCallMixin",
+        "SimpleTypeConverterAccessor",
+        "ThreadValueMixin"
     ],
     "client": [],
     "injectors": {

@@ -22,3 +22,8 @@ Here are some example types:
 |          `chat.type.text` | Normal chat message    |
 | `multiplayer.player.left` | Player left the game   |
 |         `chat.type.admin` | Admin command executed |
+
+!!! warning "Message length and error handling"
+    System messages can be blank or exceed Discord's 2000-character message limit (for example, long command output or script error messages).
+    Before passing `text` to [`dc_send_message`](/functions/send-message.md), truncate or split strings longer than 2000 characters, skip blank messages, and handle `discord_exception` with `try(...)` and `logger(...)` instead of `print(...)`.
+    Discarpet guards against infinite recursion when `__on_system_message` (or a `task`/`schedule` it starts) emits system messages or errors, while still delivering normal script errors for debugging.

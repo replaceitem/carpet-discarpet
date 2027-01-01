@@ -35,8 +35,18 @@ __on_discord_message(message) -> (
 // bridge mc -> dc
 __on_system_message(text, type) -> (
     if (type != 'chat.type.admin',
-        message = parse_mentions(text, global_channel~'server');
-        task(_(outer(message)) -> dc_send_message(global_channel, message)); 
+        message = parse_mentions(str(text), global_channel~'server');
+        // ignore blank messages (Discord rejects empty content)
+        if (!message || message ~ '^\\s*$', return());
+        // Discord messages are limited to 2000 characters
+        if (length(message) > 2000, message = slice(message, 0, 1997) + '...');
+        task(_(outer(message)) -> (
+            try(
+                dc_send_message(global_channel, message),
+                'discord_exception',
+                logger('error', str('Failed to bridge message to Discord: %s', _))
+            );
+        ));
     );
 );
 

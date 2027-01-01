@@ -20,6 +20,7 @@ import net.replaceitem.discarpet.commands.DiscarpetCommand;
 import net.replaceitem.discarpet.config.ConfigManager;
 import net.replaceitem.discarpet.script.events.DiscordEvents;
 import net.replaceitem.discarpet.script.events.MiscEvents;
+import net.replaceitem.discarpet.script.events.SystemMessageLoopGuard;
 import net.replaceitem.discarpet.script.util.Registration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -69,6 +70,7 @@ public class Discarpet implements CarpetExtension, ModInitializer {
 	@Override
 	public void onServerClosed(MinecraftServer server) {
         botManager.disconnectAll();
+        SystemMessageLoopGuard.INSTANCE.reset();
 	}
 
 	@Override
